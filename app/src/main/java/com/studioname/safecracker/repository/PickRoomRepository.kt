@@ -23,6 +23,7 @@ import kotlin.reflect.KClass
 import com.google.firebase.Firebase
 import com.google.firebase.database.database
 import kotlinx.coroutines.launch
+import com.studioname.safecracker.model.HintType
 
 @Singleton
 class PickRoomRepository @Inject constructor(
@@ -187,13 +188,21 @@ class PickRoomRepository @Inject constructor(
                 override fun onDataChange(snapshot: DataSnapshot) {
                     sourceHints = snapshot.children.mapNotNull { hintSnapshot ->
                         val id = hintSnapshot.key ?: return@mapNotNull null
+                        val templateId = hintSnapshot.child("templateId")
+                            .getValue(String::class.java) ?: return@mapNotNull null
                         val type = hintSnapshot.child("type")
                             .getValue(String::class.java) ?: return@mapNotNull null
                         val content = hintSnapshot.child("content")
                             .getValue(String::class.java) ?: return@mapNotNull null
 
                         try {
-                            id to Hint(id = id, roomKey = roomKey, type = type, content = content)
+                            id to Hint(
+                                id = id,
+                                templateId = templateId,
+                                type = HintType.valueOf(type),
+                                content = content,
+                                roomKey = roomKey
+                            )
                         } catch (exception: IllegalArgumentException) {
                             null
                         }
@@ -245,6 +254,8 @@ class PickRoomRepository @Inject constructor(
                                     val hintId = hintSnapshot.key ?: continue
                                     if (hintId !in hintIds) continue
 
+                                    val templateId = hintSnapshot.child("templateId")
+                                        .getValue(String::class.java) ?: continue
                                     val type = hintSnapshot.child("type")
                                         .getValue(String::class.java) ?: continue
                                     val content = hintSnapshot.child("content")
@@ -252,7 +263,13 @@ class PickRoomRepository @Inject constructor(
 
                                     try {
                                         playerHints.add(
-                                            Hint(id = hintId, roomKey = roomKey, type = type, content = content)
+                                            Hint(
+                                                id = hintId,
+                                                templateId = templateId,
+                                                type = HintType.valueOf(type),
+                                                content = content,
+                                                roomKey = roomKey
+                                            )
                                         )
                                     } catch (exception: IllegalArgumentException) {
                                         // Preskoči neispravan hint.

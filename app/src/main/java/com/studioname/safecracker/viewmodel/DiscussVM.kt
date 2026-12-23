@@ -76,7 +76,10 @@ class DiscussVM @Inject constructor(
 
         // update the timer and check for time expiring
         viewModelScope.launch {
-            countdown(initialTime = initialTime).collect { secondsLeft ->
+            countdown(
+                phaseStartTimeMillis = System.currentTimeMillis(),
+                durationSeconds = initialTime
+            ).collect { secondsLeft ->
                 _timeRemaining.value = secondsLeft
 
                 if (secondsLeft == 0) {

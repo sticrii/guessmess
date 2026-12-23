@@ -66,7 +66,7 @@ fun RoomHintsScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = hint.type,
+                                text = hint.type.name,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp
                             )
